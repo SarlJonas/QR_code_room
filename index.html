@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Démonstration - Système d'Accès QR Code Hôtelier</title>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;600;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0066CC;
+            --secondary: #00A3E0;
+            --accent: #FF6B35;
+            --dark: #0A0E27;
+            --light: #F8F9FA;
+            --success: #00C853;
+        }
+
+        body {
+            font-family: 'Archivo', sans-serif;
+            background: linear-gradient(135deg, #0A0E27 0%, #1a1d3a 100%);
+            color: white;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 20px 40px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 60px 40px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 80px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 56px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .demo-section {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 60px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        .demo-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+        }
+
+        .step-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .step {
+            background: rgba(0, 102, 204, 0.1);
+            border-radius: 16px;
+            padding: 40px 30px;
+            text-align: center;
+            border: 2px solid rgba(0, 163, 224, 0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .step:hover {
+            transform: translateY(-8px);
+            border-color: var(--secondary);
+            background: rgba(0, 163, 224, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 163, 224, 0.3);
+        }
+
+        .step-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 48px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+        }
+
+        .step h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .step p {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+        }
+
+        .interactive-demo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            margin-top: 60px;
+        }
+
+        .phone-mockup {
+            background: linear-gradient(135deg, #1a1d3a 0%, #2a2d4a 100%);
+            border-radius: 40px;
+            padding: 20px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+            border: 8px solid #0A0E27;
+            position: relative;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .phone-screen {
+            background: white;
+            border-radius: 30px;
+            padding: 40px 30px;
+            min-height: 600px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .qr-code {
+            width: 280px;
+            height: 280px;
+            margin: 40px auto;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s ease-in-out infinite;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0, 102, 204, 0.4);
+        }
+
+        .qr-code::before {
+            content: 'QR';
+            font-family: 'Orbitron', sans-serif;
+            font-size: 80px;
+            font-weight: 900;
+            color: white;
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--accent);
+            animation: scan 2s ease-in-out infinite;
+        }
+
+        .booking-info {
+            background: #f0f4f8;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 30px 0;
+            color: #0A0E27;
+        }
+
+        .booking-info h4 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: #0A0E27;
+        }
+
+        .scan-button {
+            background: linear-gradient(135deg, var(--accent), #ff8f66);
+            border: none;
+            color: white;
+            padding: 18px 40px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.3s;
+            font-family: 'Archivo', sans-serif;
+        }
+
+        .scan-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.5);
+        }
+
+        .scan-button:active {
+            transform: scale(0.98);
+        }
+
+        .door-interface {
+            background: linear-gradient(135deg, #2a2d4a 0%, #1a1d3a 100%);
+            border-radius: 20px;
+            padding: 40px;
+            border: 2px solid rgba(0, 163, 224, 0.3);
+        }
+
+        .door-status {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .door-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+            background: rgba(255, 107, 53, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            transition: all 0.5s;
+        }
+
+        .door-icon.unlocked {
+            background: rgba(0, 200, 83, 0.2);
+            animation: unlock-pulse 0.6s ease-out;
+        }
+
+        .status-text {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .status-subtext {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 16px;
+        }
+
+        .access-log {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .log-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-time {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .log-action {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .log-status {
+            background: var(--success);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: rgba(0, 102, 204, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid rgba(0, 163, 224, 0.3);
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            background: rgba(0, 163, 224, 0.15);
+            border-color: var(--secondary);
+            transform: translateX(10px);
+        }
+
+        .feature-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.5;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes scan {
+            0% {
+                top: 0;
+            }
+            50% {
+                top: 100%;
+            }
+            100% {
+                top: 0;
+            }
+        }
+
+        @keyframes unlock-pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .cta-section {
+            text-align: center;
+            margin-top: 80px;
+            padding: 60px;
+            background: linear-gradient(135deg, rgba(0, 102, 204, 0.2), rgba(0, 163, 224, 0.2));
+            border-radius: 24px;
+            border: 2px solid rgba(0, 163, 224, 0.3);
+        }
+
+        .cta-section h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 42px;
+            margin-bottom: 20px;
+        }
+
+        .cta-section p {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 40px;
+        }
+
+        .cta-button {
+            background: linear-gradient(135deg, var(--accent), #ff8f66);
+            border: none;
+            color: white;
+            padding: 20px 50px;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Archivo', sans-serif;
+        }
+
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.5);
+        }
+
+        @media (max-width: 968px) {
+            .step-container {
+                grid-template-columns: 1fr;
+            }
+
+            .interactive-demo {
+                grid-template-columns: 1fr;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">JONAS BROWSER HIGH-TECH</div>
+    </header>
+
+    <div class="container">
+        <div class="hero">
+            <h1>Système d'Accès par QR Code</h1>
+            <p>Démonstration interactive de la solution révolutionnaire pour votre hôtel</p>
+        </div>
+
+        <div class="demo-section">
+            <h2 style="font-family: 'Orbitron', sans-serif; font-size: 36px; text-align: center; margin-bottom: 20px;">Comment ça marche ?</h2>
+            <p style="text-align: center; color: rgba(255, 255, 255, 0.7); margin-bottom: 40px;">Trois étapes simples pour un accès sécurisé et automatisé</p>
+            
+            <div class="step-container">
+                <div class="step">
+                    <div class="step-number">01</div>
+                    <h3>Réservation</h3>
+                    <p>Le client réserve sa chambre en ligne ou par téléphone</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">02</div>
+                    <h3>QR Code</h3>
+                    <p>Réception automatique du QR code par email ou SMS</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">03</div>
+                    <h3>Accès Immédiat</h3>
+                    <p>Scan du code devant la porte pour déverrouillage instantané</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2 style="font-family: 'Orbitron', sans-serif; font-size: 36px; text-align: center; margin-bottom: 60px;">Démonstration Interactive</h2>
+            
+            <div class="interactive-demo">
+                <div class="phone-mockup">
+                    <div class="phone-screen">
+                        <h3 style="text-align: center; color: var(--primary); font-size: 24px; margin-bottom: 10px;">Votre Clé Digitale</h3>
+                        <p style="text-align: center; color: #666; font-size: 14px; margin-bottom: 20px;">Chambre 305 - Hotel Inn</p>
+                        
+                        <div class="qr-code">
+                            <div class="scan-line"></div>
+                        </div>
+
+                        <div class="booking-info">
+                            <h4>Informations de Séjour</h4>
+                            <div class="info-row">
+                                <span class="info-label">Chambre</span>
+                                <span class="info-value">305 - Suite Deluxe</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Check-in</span>
+                                <span class="info-value">03 Jan 2026 - 14:00</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Check-out</span>
+                                <span class="info-value">06 Jan 2026 - 11:00</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Validité du code</span>
+                                <span class="info-value" style="color: var(--success);">✓ Actif</span>
+                            </div>
+                        </div>
+
+                        <button class="scan-button" onclick="simulateScan()">Simuler le Scan</button>
+                    </div>
+                </div>
+
+                <div class="door-interface">
+                    <div class="door-status">
+                        <div class="door-icon" id="doorIcon">🔒</div>
+                        <div class="status-text" id="statusText">Porte Verrouillée</div>
+                        <div class="status-subtext" id="statusSubtext">En attente du scan QR code...</div>
+                    </div>
+
+                    <div class="access-log">
+                        <h3 style="margin-bottom: 20px; font-size: 18px;">Historique des Accès</h3>
+                        <div id="logContainer">
+                            <div class="log-entry" style="opacity: 0.5;">
+                                <span class="log-time">02 Jan - 18:30</span>
+                                <span class="log-action">Personnel d'entretien</span>
+                                <span class="log-status">✓ Autorisé</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2 style="font-family: 'Orbitron', sans-serif; font-size: 36px; text-align: center; margin-bottom: 40px;">Avantages Clés</h2>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Check-in Instantané</h3>
+                    <p>Arrivée 24/7 sans passer par la réception. Parfait pour les arrivées tardives.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔐</div>
+                    <h3>Sécurité Maximale</h3>
+                    <p>Codes temporaires uniques avec traçabilité complète de tous les accès.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <h3>Réduction des Coûts</h3>
+                    <p>Élimination des cartes-clés et optimisation du personnel de réception.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌱</div>
+                    <h3>Écologique</h3>
+                    <p>Zéro plastique, zéro gaspillage. Une solution 100% digitale et durable.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="cta-section">
+            <h2>Intéressé par cette Solution ?</h2>
+            <p>Contactez JONAS BROWSER HIGH-TECH pour une démonstration personnalisée<br>108 Boulevard Robert Schuman, Nantes</p>
+            <button class="cta-button" onclick="alert('Merci de votre intérêt ! Un expert vous contactera sous 24h.\\n\\nJONAS BROWSER HIGH-TECH\\n108 Boulevard Robert Schuman, Nantes')">Demander une Démo</button>
+        </div>
+    </div>
+
+    <script>
+        let scanCount = 0;
+
+        function simulateScan() {
+            scanCount++;
+            const doorIcon = document.getElementById('doorIcon');
+            const statusText = document.getElementById('statusText');
+            const statusSubtext = document.getElementById('statusSubtext');
+            const logContainer = document.getElementById('logContainer');
+
+            // Animation de déverrouillage
+            doorIcon.textContent = '🔓';
+            doorIcon.classList.add('unlocked');
+            statusText.textContent = 'Accès Autorisé !';
+            statusText.style.color = 'var(--success)';
+            statusSubtext.textContent = 'Bienvenue dans votre chambre';
+
+            // Ajouter une entrée dans l'historique
+            const now = new Date();
+            const timeStr = now.toLocaleString('fr-FR', { 
+                day: '2-digit', 
+                month: 'short', 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+
+            const newLog = document.createElement('div');
+            newLog.className = 'log-entry';
+            newLog.innerHTML = `
+                <span class="log-time">${timeStr}</span>
+                <span class="log-action">Client - Chambre 305</span>
+                <span class="log-status">✓ Autorisé</span>
+            `;
+            logContainer.insertBefore(newLog, logContainer.firstChild);
+
+            // Retour à l'état verrouillé après 3 secondes
+            setTimeout(() => {
+                doorIcon.textContent = '🔒';
+                doorIcon.classList.remove('unlocked');
+                statusText.textContent = 'Porte Verrouillée';
+                statusText.style.color = 'white';
+                statusSubtext.textContent = 'En attente du scan QR code...';
+            }, 3000);
+        }
+
+        // Animation des cartes au scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        });
+
+        document.querySelectorAll('.demo-section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(30px)';
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
